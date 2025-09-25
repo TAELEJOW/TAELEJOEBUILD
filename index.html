@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEANNBUYÇ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        /* =========================================================================
+        * Estilos Generales y Liquid Glass
+        * ========================================================================= */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            background-attachment: fixed;
+            background-image: conic-gradient(from 180deg at 50% 50%, #d4f7d4, #f5d4f7, #d4e8f7, #f7d4d4, #f7f3d4);
+            background-size: 200% 200%;
+            animation: moveGradient 10s ease infinite alternate;
+        }
+
+        @keyframes moveGradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .dark body {
+            color: #f3f4f6;
+            background-image: conic-gradient(from 180deg at 50% 50%, #1a2a1a, #2a1a2a, #1a1a2a, #2a1a1a, #2a2a1a);
+        }
+
+        /* Clase para el efecto Liquid Glass (sin destello) */
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px) saturate(180%);
+            -webkit-backdrop-filter: blur(10px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dark .glass-effect {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Clase para el nuevo efecto de borde reflectante */
+        .reflective-border {
+            border: 2px solid transparent;
+            border-image: linear-gradient(to right, #d4f7d4, #f5d4f7, #d4e8f7, #f7d4d4, #f7f3d4) 1;
+            border-image-slice: 1;
+        }
+        
+        .dark .reflective-border {
+            border-image: linear-gradient(to right, #1a2a1a, #2a1a2a, #1a1a2a, #2a1a1a, #2a2a1a) 1;
+        }
+
+        /* Estilos de texto y fondos para los modos claro y oscuro */
+        .dark .text-gray-800,
+        .dark .text-gray-700,
+        .dark .text-gray-600,
+        .dark .text-gray-500 {
+            color: #f3f4f6;
+        }
+        .dark .product-card .text-gray-500,
+        .dark .product-card .text-gray-800 {
+            color: #d1d5db;
+        }
+        .dark .bg-white,
+        .dark input,
+        .dark textarea {
+            background-color: transparent;
+            color: #f3f4f6;
+        }
+        .dark input, .dark textarea {
+             border-color: #4b5563;
+        }
+
+        .dark ::placeholder {
+            color: #9ca3af;
+        }
+        
+        /* =========================================================================
+        * Estilos de Componentes (Navegación, Tarjetas, Modales)
+        * ========================================================================= */
+        
+        .fixed-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-radius: 0 0 1rem 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+        
+        .product-card {
+            border: none;
+        }
+        .product-card:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .dark .product-card:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+        
+        /* Botones de navegación con animación de expansión */
+        .tab-button {
+            overflow: hidden;
+            width: 48px;
+            transition: width 0.3s ease-in-out;
+            background-color: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .tab-button.expanded {
+            width: 150px;
+        }
+
+        /* Estilos para modales y superposición */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            z-index: 2000;
+        }
+        .modal-content {
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 32rem;
+            width: 100%;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transform: scale(0.95);
+            opacity: 0;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+        .modal-content.show {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        /* =========================================================================
+        * Animaciones y Transiciones
+        * ========================================================================= */
+        #splash-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 3000;
+            opacity: 1;
+            transition: opacity 1s ease-in-out;
+            background-color: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .dark #splash-screen {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .splash-text {
+            color: #4b5563;
+            font-weight: bold;
+            text-transform: uppercase;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: flowIn 1.5s ease-out forwards;
+        }
+        .dark .splash-text {
+            color: #f3f4f6;
+        }
+        @keyframes flowIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .blurred-content {
+            filter: blur(5px);
+            transition: filter 1s ease-in-out;
+        }
+
+        /* Estilos para el carrusel de tarjetas de producto */
+        .image-carousel {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            border-radius: 0.5rem;
+            touch-action: pan-y;
+        }
+        .image-carousel-container {
+            display: flex;
+            height: 100%;
+            transition: transform 0.3s ease-in-out;
+            will-change: transform;
+        }
+        .image-carousel-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            flex-shrink: 0;
+            cursor: grab;
+        }
+        .image-dots {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            transition: background-color 0.3s;
+        }
+        .dot.active {
+            background-color: #4b5563;
+        }
+        
+        #long-press-capture-area {
+            position: relative;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .dark #long-press-capture-area {
+            background: rgba(0, 0, 0, 0.2);
+        }
+        #long-press-capture-area img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Estilos para el nuevo diseño del panel de administración */
+        .admin-form-group {
+            @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 p-6 rounded-xl bg-gray-50 dark:bg-zinc-800;
+        }
+
+        .admin-section {
+            @apply p-6 rounded-xl shadow-inner bg-gray-50 dark:bg-zinc-800 mb-8;
+        }
+    </style>
+</head>
+<body>
+    <div id="splash-screen">
+        <div class="flex flex-col items-center justify-center space-y-4">
+            <span class="splash-text text-4xl">JEANNETH</span>
+            <span class="splash-text text-2xl" style="animation-delay: 0.3s;">&</span>
+            <span class="splash-text text-4xl" style="animation-delay: 0.6s;">RAFAEL</span>
+        </div>
+    </div>
+
+    <div id="main-content" class="pt-24 p-4 md:p-8 transition-all duration-1000" style="display: none;">
+        <nav class="fixed-nav glass-effect p-4 flex flex-col md:flex-row items-center justify-between transition-colors duration-300">
+            <div class="flex items-center space-x-8 mb-4 md:mb-0">
+                <div class="text-3xl font-bold text-gray-800 dark:text-gray-100">
+                    JEANNBUYÇ
+                </div>
+                <button id="theme-toggle-btn" class="glass-effect text-gray-500 dark:text-gray-300 text-lg p-1 rounded-full hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors duration-300" aria-label="Cambiar tema">
+                    <i class="fas fa-sun text-yellow-500" id="sun-icon"></i>
+                    <i class="fas fa-moon text-blue-300 hidden" id="moon-icon"></i>
+                </button>
+            </div>
+            <div class="flex items-center space-x-4">
+                <button id="inicio-btn" class="tab-button bg-blue-500 text-white rounded-full px-6 py-2 flex items-center justify-center transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md" aria-controls="inicio-tab">
+                    <i class="fas fa-store"></i>
+                    <span class="ml-2 whitespace-nowrap hidden">Inicio</span>
+                </button>
+                <button id="nuevo-btn" class="tab-button bg-yellow-500 text-white rounded-full px-6 py-2 flex items-center justify-center transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md" aria-controls="nuevo-tab">
+                    <i class="fas fa-certificate"></i>
+                    <span class="ml-2 whitespace-nowrap hidden">Nuevos</span>
+                </button>
+                <button id="admin-btn" class="tab-button bg-green-500 text-white rounded-full px-6 py-2 flex items-center justify-center transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md" aria-controls="admin-tab">
+                    <i class="fas fa-tools"></i>
+                    <span class="ml-2 whitespace-nowrap hidden">Administración</span>
+                </button>
+                <button id="share-all-btn" class="tab-button bg-purple-500 text-white rounded-full px-6 py-2 flex items-center justify-center transition-all duration-300 transform hover:scale-105 active:scale-95 shadow-md" aria-label="Compartir todos los productos">
+                    <i class="fas fa-share-alt"></i>
+                    <span class="ml-2 whitespace-nowrap hidden">Compartir</span>
+                </button>
+            </div>
+        </nav>
+
+        <div class="space-y-8 mt-8">
+            <div id="inicio-tab" class="transition-all duration-500 transform opacity-100 scale-100" role="tabpanel" aria-labelledby="inicio-btn">
+                <div class="glass-effect mb-6 rounded-xl p-4 md:p-6 shadow-deep">
+                    <h2 class="text-xl font-bold text-gray-700 dark:text-gray-200">Productos Antiguos</h2>
+                </div>
+                <div id="inicio-product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    </div>
+            </div>
+
+            <div id="nuevo-tab" class="transition-all duration-500 transform opacity-0 scale-95 hidden" role="tabpanel" aria-labelledby="nuevo-btn">
+                <div class="glass-effect mb-6 rounded-xl p-4 md:p-6 shadow-deep">
+                    <h2 class="text-xl font-bold text-gray-700 dark:text-gray-200">Productos Nuevos (Últimas 24h)</h2>
+                </div>
+                <div id="nuevo-product-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    </div>
+            </div>
+
+            <div id="admin-tab" class="glass-effect p-6 md:p-10 transition-all duration-500 transform opacity-0 scale-95 hidden rounded-xl shadow-deep" role="tabpanel" aria-labelledby="admin-btn">
+                <div class="flex items-center mb-6">
+                    <h2 class="text-3xl font-bold text-gray-700 dark:text-gray-200">Sección de Administración</h2>
+                </div>
+                <div class="admin-section">
+                    <h3 class="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Añadir Nuevo Producto</h3>
+                    <form id="add-product-form" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="text" id="product-name" placeholder="Nombre del Producto" required class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                            <input type="text" id="product-size" placeholder="Talla (Opcional)" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                            <input type="number" id="product-price" placeholder="Precio" required min="0" step="0.01" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                            <input type="number" id="product-stock" placeholder="Stock (Opcional)" min="0" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                        </div>
+                        <textarea id="product-description" placeholder="Descripción (Opcional)" rows="3" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm"></textarea>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <input type="file" id="product-image-1" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                            <input type="file" id="product-image-2" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                            <input type="file" id="product-image-3" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                            <input type="file" id="product-image-4" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                            <input type="file" id="product-image-5" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                        </div>
+
+                        <button type="submit" id="add-product-btn" class="glass-effect w-full px-6 py-3 rounded-lg bg-green-500 text-white font-semibold transition-all duration-300 hover:bg-green-600 transform hover:scale-105 active:scale-95 shadow-md">
+                            <i class="fas fa-plus-circle mr-2"></i>
+                            <span id="add-product-btn-text">Añadir Producto</span>
+                        </button>
+                    </form>
+                </div>
+                
+                <div class="admin-section">
+                    <h3 class="text-2xl font-semibold text-gray-800 dark:text-gray-100 mb-4">Productos Existentes</h3>
+                    <div class="mb-4">
+                        <input type="text" id="filter-products-input" placeholder="Buscar por nombre..." class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-900 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm">
+                    </div>
+                    <div class="overflow-x-auto rounded-xl shadow-md">
+                        <table class="min-w-full glass-effect rounded-xl">
+                            <thead>
+                                <tr class="bg-gray-100 dark:bg-zinc-800 text-left text-gray-600 dark:text-gray-300 uppercase text-sm leading-normal">
+                                    <th class="py-3 px-6">Imagen(es)</th>
+                                    <th class="py-3 px-6">Nombre</th>
+                                    <th class="py-3 px-6">Talla</th>
+                                    <th class="py-3 px-6">Precio</th>
+                                    <th class="py-3 px-6">Descripción</th>
+                                    <th class="py-3 px-6">Stock</th>
+                                    <th class="py-3 px-6">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body" class="text-gray-600 dark:text-gray-400 text-sm font-light">
+                                </tbody>
+                        </table>
+                    </div>
+                    <div id="no-products-message" class="text-center py-8 text-gray-500 hidden">
+                        No hay productos para mostrar.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="message-alert" class="glass-effect fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white transition-all duration-300 transform translate-x-full opacity-0 z-50"></div>
+
+    <div id="password-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+        <div class="modal-content glass-effect dark:bg-zinc-800 dark:text-white shadow-deep">
+            <h3 id="password-modal-title" class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Acceso al Panel de Administración</h3>
+            <p class="text-gray-600 dark:text-gray-300 mb-6">Por favor, introduce la contraseña para continuar.</p>
+            <form id="password-form" class="space-y-4">
+                <input type="password" id="password-input" placeholder="Contraseña" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm" required>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" id="cancel-password" class="px-4 py-2 text-gray-500 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors duration-200">Cancelar</button>
+                    <button type="submit" class="glass-effect px-4 py-2 rounded-lg bg-green-500 text-white font-semibold hover:bg-green-600 transition-colors duration-200">Acceder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="edit-product-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="edit-product-modal-title">
+        <div class="modal-content glass-effect dark:bg-zinc-800 dark:text-white shadow-deep">
+            <h3 id="edit-product-modal-title" class="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Editar Producto</h3>
+            <form id="edit-product-form" class="space-y-4">
+                <input type="hidden" id="edit-product-id">
+                <input type="text" id="edit-product-name" placeholder="Nombre del Producto" required class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                <input type="text" id="edit-product-size" placeholder="Talla" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                <input type="number" id="edit-product-price" placeholder="Precio" required min="0" step="0.01" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                <textarea id="edit-product-description" placeholder="Descripción" rows="3" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm"></textarea>
+                <input type="number" id="edit-product-stock" placeholder="Stock" min="0" class="glass-effect w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                
+                <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 col-span-full">Nuevas Imágenes (opcional)</label>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input type="file" id="edit-product-image-1" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                    <input type="file" id="edit-product-image-2" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                    <input type="file" id="edit-product-image-3" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                    <input type="file" id="edit-product-image-4" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                    <input type="file" id="edit-product-image-5" accept="image/*" class="w-full px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-500 bg-white dark:bg-zinc-800 text-gray-900 dark:text-gray-200 focus:outline-none focus:ring-2 focus:ring-green-500 shadow-sm">
+                </div>
+
+                <div class="flex justify-end space-x-2">
+                    <button type="button" id="cancel-edit" class="px-4 py-2 text-gray-500 rounded-lg hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors duration-200">Cancelar</button>
+                    <button type="submit" id="save-edit-btn" class="glass-effect px-4 py-2 rounded-lg bg-green-500 text-white font-semibold hover:bg-green-600 transition-colors duration-200">
+                        <span id="save-edit-btn-text">Guardar Cambios</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="fullscreen-image-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+        <button id="close-fullscreen-btn" class="absolute top-4 right-4 text-white text-3xl z-50 hover:text-gray-300 transition-colors duration-200" aria-label="Cerrar">&times;</button>
+        <img id="fullscreen-image" src="" alt="Imagen de producto en pantalla completa">
+    </div>
+
+    <div id="long-press-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="long-press-modal-title">
+        <div class="modal-content relative dark:bg-zinc-800 dark:text-white shadow-deep">
+            <button id="close-long-press-btn" class="absolute top-2 right-4 text-gray-500 dark:text-gray-300 text-3xl hover:text-gray-700 dark:hover:text-gray-500 transition-colors duration-200" aria-label="Cerrar">&times;</button>
+            <div id="long-press-capture-area" class="rounded-xl shadow-lg p-6 md:p-8">
+                <h3 id="long-press-name" class="text-2xl font-bold text-gray-800 dark:text-gray-100 text-center md:text-left"></h3>
+                <div id="long-press-carousel" class="image-carousel w-full md:h-64 h-52 mb-4">
+                    <div id="long-press-carousel-container" class="image-carousel-container">
+                        </div>
+                    <div id="long-press-dots" class="image-dots">
+                        </div>
+                </div>
+                <div class="w-full text-center md:text-left space-y-3">
+                    <p id="long-press-description" class="text-gray-600 dark:text-gray-300 text-sm"></p>
+                    <div class="flex items-center justify-center md:justify-start space-x-4">
+                        <p class="text-gray-500 dark:text-gray-300 font-semibold">Talla: <span id="long-press-size"></span></p>
+                        <p class="text-gray-500 dark:text-gray-400">Stock: <span id="long-press-stock"></span></p>
+                    </div>
+                    <p class="text-green-600 font-semibold text-2xl" id="long-press-price"></p>
+                </div>
+            </div>
+            <button id="share-product-btn" class="glass-effect w-full mt-4 px-6 py-3 rounded-lg bg-green-500 text-white font-semibold transition-all duration-300 hover:bg-green-600 transform hover:scale-105 active:scale-95 shadow-lg">
+                <i class="fab fa-whatsapp mr-2"></i>
+                <span id="share-product-btn-text">Compartir por WhatsApp</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // Configuración y Datos Iniciales
+        // =========================================================================
+        const PASSWORD = "11042258";
+        const LONG_PRESS_DURATION = 500; // milisegundos
+        const DRAG_THRESHOLD = 10; // píxeles
+
+        let products = [];
+        let lastId = 0;
+
+        const defaultProducts = [
+            { id: 1, name: 'Laptop Ultraligera', price: 999.99, talla: 'Única', description: 'Laptop de alto rendimiento ideal para trabajo y estudio.', stock: 50, images: ['https://placehold.co/400x300/e5e7eb/6b7280?text=Laptop', 'https://placehold.co/400x300/d1d5db/374151?text=Laptop+Frontal', 'https://placehold.co/400x300/9ca3af/1f2937?text=Laptop+Lateral'], createdAt: new Date(Date.now() - 36 * 60 * 60 * 1000).toISOString() },
+            { id: 2, name: 'Auriculares Inalámbricos', price: 79.99, talla: 'Única', description: 'Sonido de alta fidelidad con cancelación de ruido activa.', stock: 120, images: ['https://placehold.co/400x300/e5e7eb/6b7280?text=Auriculares', 'https://placehold.co/400x300/d1d5db/374151?text=Auriculares+Caja'], createdAt: new Date(Date.now() - 10 * 60 * 60 * 1000).toISOString() },
+            { id: 3, name: 'Teclado Mecánico RGB', price: 120.50, talla: 'Única', description: 'Teclado con switches silenciosos y retroiluminación personalizable.', stock: 75, images: ['https://placehold.co/400x300/e5e7eb/6b7280?text=Teclado'], createdAt: new Date(Date.now() - 50 * 60 * 60 * 1000).toISOString() },
+        ];
+        
+        // =========================================================================
+        // --- Lógica de persistencia y parámetros de URL (MODIFICADO)
+        // =========================================================================
+        function getNextId() {
+            const maxId = products.reduce((max, product) => Math.max(max, product.id), 0);
+            return maxId + 1;
+        }
+
+        // --- Nuevas funciones para guardar y cargar datos
+        function saveProductsToLocalStorage() {
+            localStorage.setItem('products', JSON.stringify(products));
+        }
+
+        function loadProductsFromLocalStorage() {
+            const storedProducts = localStorage.getItem('products');
+            if (storedProducts) {
+                products = JSON.parse(storedProducts);
+                // Convertir las fechas de nuevo a objetos Date
+                products.forEach(p => p.createdAt = new Date(p.createdAt));
+            } else {
+                products = defaultProducts.map(p => ({ ...p, createdAt: new Date(p.createdAt) }));
+                saveProductsToLocalStorage();
+            }
+        }
+
+        function encodeProductsToURL() {
+            const shareableData = products.map(p => {
+                const { id, name, price, talla, description, stock, images } = p;
+                return {
+                    id,
+                    name,
+                    price,
+                    talla,
+                    description,
+                    stock,
+                    images: images.map(img => img.substring(0, 100)) // Solo un fragmento para optimizar
+                };
+            });
+            const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(products))));
+            return encoded;
+        }
+
+        function decodeProductsFromURL(encodedData) {
+            try {
+                const decoded = decodeURIComponent(escape(atob(encodedData)));
+                return JSON.parse(decoded);
+            } catch (error) {
+                console.error("Error al decodificar los datos de la URL:", error);
+                return [];
+            }
+        }
+        
+        // =========================================================================
+        // Funciones de UI
+        // =========================================================================
+
+        function showAlert(message, type = 'success') {
+            const alert = document.getElementById('message-alert');
+            alert.textContent = message;
+            alert.className = `fixed bottom-4 right-4 p-4 rounded-lg shadow-lg text-white transition-all duration-300 transform translate-x-0 opacity-100 z-50 glass-effect ${type === 'success' ? 'bg-green-500' : 'bg-red-500'}`;
+            setTimeout(() => {
+                alert.classList.remove('opacity-100', 'translate-x-0');
+                alert.classList.add('opacity-0', 'translate-x-full');
+            }, 3000);
+        }
+
+        function showTab(buttonId) {
+            const tabs = { 'inicio-btn': 'inicio-tab', 'nuevo-btn': 'nuevo-tab', 'admin-btn': 'admin-tab' , 'share-all-btn': 'inicio-tab'};
+            Object.values(tabs).forEach(tabId => {
+                const tabElement = document.getElementById(tabId);
+                if(tabElement) {
+                    tabElement.classList.add('hidden', 'opacity-0', 'scale-95');
+                    tabElement.classList.remove('opacity-100', 'scale-100');
+                }
+            });
+            Object.keys(tabs).forEach(btnId => {
+                const button = document.getElementById(btnId);
+                if(button) {
+                    button.classList.remove('expanded');
+                    const span = button.querySelector('span');
+                    if(span) span.classList.add('hidden');
+                    button.setAttribute('aria-expanded', 'false');
+                }
+            });
+
+            const tabIdToShow = tabs[buttonId];
+            const button = document.getElementById(buttonId);
+            if(button) {
+                button.classList.add('expanded');
+                const span = button.querySelector('span');
+                if(span) span.classList.remove('hidden');
+                button.setAttribute('aria-expanded', 'true');
+            }
+
+            setTimeout(() => {
+                const tabElement = document.getElementById(tabIdToShow);
+                if(tabElement) {
+                    tabElement.classList.remove('hidden');
+                    tabElement.classList.add('opacity-100', 'scale-100');
+                }
+            }, 50);
+        }
+
+        function closeEditModal() {
+            const editModal = document.getElementById('edit-product-modal');
+            editModal.querySelector('.modal-content').classList.remove('show');
+            setTimeout(() => {
+                editModal.classList.add('hidden');
+            }, 300);
+        }
+        
+        function findProductById(id) {
+            return products.find(p => p.id === id);
+        }
+
+        function showLongPressModalById(id) {
+            const product = findProductById(id);
+            if (!product) {
+                console.error("Producto no encontrado.");
+                showAlert("Producto no encontrado.", "error");
+                return;
+            }
+            showLongPressModal(product);
+        }
+
+        function showLongPressModal(product) {
+            const modal = document.getElementById('long-press-modal');
+            const mainContent = document.getElementById('main-content');
+            const modalContent = modal.querySelector('.modal-content');
+
+            document.getElementById('long-press-name').textContent = product.name;
+            document.getElementById('long-press-description').textContent = product.description || 'Sin descripción.';
+            document.getElementById('long-press-size').textContent = product.talla || 'N/A';
+            document.getElementById('long-press-stock').textContent = product.stock !== undefined ? product.stock : 'N/A';
+            document.getElementById('long-press-price').textContent = `$${product.price ? product.price.toFixed(2) : '0.00'}`;
+
+            const carouselContainer = document.getElementById('long-press-carousel-container');
+            const dotsContainer = document.getElementById('long-press-dots');
+            carouselContainer.innerHTML = '';
+            dotsContainer.innerHTML = '';
+            product.images.forEach((imgSrc, index) => {
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.alt = product.name;
+                carouselContainer.appendChild(img);
+                
+                const dot = document.createElement('div');
+                dot.className = 'dot';
+                dot.dataset.index = index;
+                dotsContainer.appendChild(dot);
+            });
+
+            setupCarousel(modal.querySelector('.modal-content'));
+
+            mainContent.classList.add('blurred-content');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.querySelector('.modal-content').classList.add('show');
+            }, 10);
+
+            const shareBtn = document.getElementById('share-product-btn');
+            shareBtn.dataset.productId = product.id;
+            shareBtn.onclick = () => shareProductById(product.id);
+        }
+
+        function hideLongPressModal() {
+            const modal = document.getElementById('long-press-modal');
+            const mainContent = document.getElementById('main-content');
+            modal.querySelector('.modal-content').classList.remove('show');
+            mainContent.classList.remove('blurred-content');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        async function shareProductById(id) {
+            const product = findProductById(id);
+            if (!product) {
+                showAlert("Producto no encontrado para compartir.", "error");
+                return;
+            }
+
+            const shareBtn = document.getElementById('share-product-btn');
+            const shareBtnText = document.getElementById('share-product-btn-text');
+            const originalText = shareBtnText.textContent;
+            shareBtn.disabled = true;
+            shareBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Cargando...`;
+
+            try {
+                const captureArea = document.getElementById('long-press-capture-area');
+                const captureOptions = {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff', // Usa un color de fondo claro
+                };
+    
+                const canvas = await html2canvas(captureArea, captureOptions);
+                const dataURL = canvas.toDataURL('image/jpeg', 0.9);
+    
+                const response = await fetch(dataURL);
+                const blob = await response.blob();
+                
+                const file = new File([blob], `${product.name.replace(/ /g, '_')}.jpg`, { type: 'image/jpeg' });
+                
+                // --- MODIFICADO: Añadir URL con productos a compartir
+                const productUrl = `${window.location.origin}${window.location.pathname}?productos=${encodeProductsToURL()}`;
+
+                if (navigator.share && navigator.canShare({ files: [file] })) {
+                    await navigator.share({
+                        files: [file],
+                        title: `¡Mira lo que encontré en JEANNBUYÇ!`,
+                        text: `*${product.name}*\n\nPrecio: *$${product.price.toFixed(2)}*\nTalla: ${product.talla || 'N/A'}\nStock: ${product.stock !== undefined ? product.stock : 'N/A'}\n\n${product.description || ''}`,
+                        url: productUrl
+                    });
+                    showAlert('Producto compartido con éxito!', 'success');
+                } else {
+                    showAlert('Tu navegador no soporta la función de compartir directamente.', 'error');
+                }
+            } catch (error) {
+                showAlert('Error al compartir. Intenta de nuevo.', 'error');
+                console.error('Error sharing:', error);
+            } finally {
+                shareBtn.disabled = false;
+                shareBtn.innerHTML = `<i class="fab fa-whatsapp mr-2"></i> ${originalText}`;
+            }
+        }
+        
+        async function shareAllProducts() {
+            if (products.length === 0) {
+                showAlert("No hay productos para compartir.", "error");
+                return;
+            }
+            const shareBtn = document.getElementById('share-all-btn');
+            const shareBtnSpan = shareBtn.querySelector('span');
+            const originalText = shareBtnSpan.textContent;
+            shareBtn.disabled = true;
+            shareBtnSpan.textContent = "Generando...";
+
+            const productUrl = `${window.location.origin}${window.location.pathname}?productos=${encodeProductsToURL()}`;
+            const message = `¡Mira nuestra nueva colección! ✨\n\n${products.map(p => `*${p.name}* - *$${p.price.toFixed(2)}*`).join('\n')}\n\nVisita nuestra tienda para ver más detalles:\n${productUrl}`;
+            
+            try {
+                if (navigator.share) {
+                    await navigator.share({
+                        title: 'Nuestra Colección',
+                        text: message,
+                        url: productUrl
+                    });
+                    showAlert('Enlace de la tienda compartido con éxito!', 'success');
+                } else {
+                    navigator.clipboard.writeText(message);
+                    showAlert('Enlace de la tienda copiado al portapapeles. ¡Pega para compartir!', 'success');
+                }
+            } catch (error) {
+                showAlert('Error al compartir. Intenta de nuevo.', 'error');
+                console.error('Error sharing all products:', error);
+            } finally {
+                shareBtn.disabled = false;
+                shareBtnSpan.textContent = originalText;
+            }
+        }
+
+        // =========================================================================
+        // Lógica de Renderizado de Productos y Carrusel
+        // =========================================================================
+
+        function renderProductCards(productsToRender, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            if (productsToRender.length === 0) {
+                container.innerHTML = `<p class="text-center col-span-full py-8 text-gray-500 dark:text-gray-400">No hay productos para mostrar.</p>`;
+            } else {
+                productsToRender.forEach(product => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card glass-effect rounded-xl p-6 flex flex-col transition-all duration-300 transform hover:scale-105 hover:shadow-2xl reflective-border';
+                    card.dataset.productId = product.id;
+
+                    const imagesHtml = product.images.map((img, index) => `<img src="${img}" alt="${product.name}" data-image-index="${index}">`).join('');
+                    const dotsHtml = product.images.length > 1 ? `<div class="image-dots">${product.images.map((_, i) => `<div class="dot" data-index="${i}"></div>`).join('')}</div>` : '';
+                    
+                    card.innerHTML = `
+                        <div class="image-carousel mb-4 rounded-xl relative cursor-grab">
+                            <div class="image-carousel-container">
+                                ${imagesHtml}
+                            </div>
+                            ${dotsHtml}
+                        </div>
+                        <div class="flex flex-col items-center text-center">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">${product.name}</h3>
+                            <p class="text-gray-500 dark:text-gray-300 text-sm mb-2">${product.description || 'Sin descripción'}</p>
+                            <p class="text-gray-500 dark:text-gray-300 text-sm font-semibold mb-2">Talla: ${product.talla || 'N/A'}</p>
+                            <p class="text-green-600 font-bold text-2xl mb-2">$${product.price ? product.price.toFixed(2) : '0.00'}</p>
+                            <p class="text-gray-500 dark:text-gray-400 text-xs">Stock: ${product.stock !== undefined ? product.stock : 0} unidades</p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                    setupCarousel(card);
+                });
+            }
+        }
+        
+        function setupCarousel(cardElement) {
+            const carousel = cardElement.querySelector('.image-carousel');
+            if (!carousel) return;
+            
+            const container = carousel.querySelector('.image-carousel-container');
+            const images = container.querySelectorAll('img');
+            const dots = carousel.querySelectorAll('div.dot');
+            
+            let isDragging = false;
+            let startPos = 0;
+            let currentTranslate = 0;
+            let prevTranslate = 0;
+            let currentIndex = 0;
+            let isClick = true;
+            let longPressTimer;
+            
+            if (images.length === 0) return;
+
+            const updateDots = () => {
+                if(dots.length > 0) {
+                    dots.forEach((dot, index) => {
+                        if (index === currentIndex) {
+                            dot.classList.add('active');
+                        } else {
+                            dot.classList.remove('active');
+                        }
+                    });
+                }
+            };
+
+            const setPositionByIndex = () => {
+                currentTranslate = currentIndex * -carousel.offsetWidth;
+                container.style.transform = `translateX(${currentTranslate}px)`;
+            };
+
+            const getPositionX = e => e.type.includes('mouse') ? e.pageX : e.touches[0].clientX;
+
+            const handlePressStart = (e) => {
+                e.preventDefault(); // Evita el menú contextual en pulsación larga
+                e.stopPropagation();
+                startPos = getPositionX(e);
+                isDragging = false;
+                isClick = true;
+                container.style.transition = 'none';
+                prevTranslate = currentTranslate;
+                
+                longPressTimer = setTimeout(() => {
+                    if (!isDragging) {
+                        const productId = parseInt(cardElement.dataset.productId);
+                        showLongPressModalById(productId);
+                        isClick = false;
+                    }
+                }, LONG_PRESS_DURATION);
+            };
+
+            const handlePressMove = (e) => {
+                const currentPosition = getPositionX(e);
+                const movedBy = Math.abs(currentPosition - startPos);
+
+                if (movedBy > DRAG_THRESHOLD) {
+                    isDragging = true;
+                    isClick = false;
+                    clearTimeout(longPressTimer);
+                    currentTranslate = prevTranslate + currentPosition - startPos;
+                    container.style.transform = `translateX(${currentTranslate}px)`;
+                }
+            };
+
+            const handlePressEnd = (e) => {
+                clearTimeout(longPressTimer);
+                if (isDragging) {
+                    const movedBy = currentTranslate - prevTranslate;
+                    const threshold = carousel.offsetWidth / 4;
+
+                    if (movedBy < -threshold && currentIndex < images.length - 1) {
+                        currentIndex++;
+                    } else if (movedBy > threshold && currentIndex > 0) {
+                        currentIndex--;
+                    }
+                } else if (isClick) {
+                    const imageElement = e.target.closest('img');
+                    if (imageElement) {
+                        showFullscreenImage(imageElement.src);
+                    }
+                }
+                
+                isDragging = false;
+                container.style.transition = 'transform 0.3s ease-in-out';
+                setPositionByIndex();
+                updateDots();
+            };
+
+            carousel.addEventListener('mousedown', handlePressStart);
+            carousel.addEventListener('touchstart', handlePressStart);
+            carousel.addEventListener('mouseup', handlePressEnd);
+            carousel.addEventListener('touchend', handlePressEnd);
+            carousel.addEventListener('mouseleave', handlePressEnd);
+            carousel.addEventListener('mousemove', handlePressMove);
+            carousel.addEventListener('touchmove', handlePressMove);
+            
+            updateDots();
+            window.addEventListener('resize', setPositionByIndex);
+        }
+
+        function showFullscreenImage(imgSrc) {
+            const modal = document.getElementById('fullscreen-image-modal');
+            const image = document.getElementById('fullscreen-image');
+            const mainContent = document.getElementById('main-content');
+            image.src = imgSrc;
+            modal.classList.remove('hidden');
+            mainContent.classList.add('blurred-content');
+        }
+
+        document.getElementById('close-fullscreen-btn').addEventListener('click', () => {
+            document.getElementById('fullscreen-image-modal').classList.add('hidden');
+            document.getElementById('main-content').classList.remove('blurred-content');
+        });
+        document.getElementById('fullscreen-image-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'fullscreen-image-modal') {
+                document.getElementById('fullscreen-image-modal').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('blurred-content');
+            }
+        });
+        document.getElementById('close-long-press-btn').addEventListener('click', hideLongPressModal);
+        document.getElementById('long-press-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'long-press-modal') {
+                hideLongPressModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                const fullscreenModal = document.getElementById('fullscreen-image-modal');
+                const longPressModal = document.getElementById('long-press-modal');
+                const passwordModal = document.getElementById('password-modal');
+                const editModal = document.getElementById('edit-product-modal');
+
+                if (!fullscreenModal.classList.contains('hidden')) {
+                    fullscreenModal.classList.add('hidden');
+                    document.getElementById('main-content').classList.remove('blurred-content');
+                } else if (!longPressModal.classList.contains('hidden')) {
+                    hideLongPressModal();
+                } else if (!passwordModal.classList.contains('hidden')) {
+                    passwordModal.classList.add('hidden');
+                } else if (!editModal.classList.contains('hidden')) {
+                    closeEditModal();
+                }
+            }
+        });
+
+        // =========================================================================
+        // Lógica de Productos (CRUD y Utilidades)
+        // =========================================================================
+
+        function getProductsByAge(minHours, maxHours) {
+            const now = new Date();
+            return products.filter(p => {
+                const ageInHours = (now - new Date(p.createdAt)) / (1000 * 60 * 60);
+                if (maxHours === null) {
+                    return ageInHours >= minHours;
+                } else {
+                    return ageInHours >= minHours && ageInHours < maxHours;
+                }
+            }).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        }
+
+        async function addNewProduct(productData, imageFiles) {
+            const addBtn = document.getElementById('add-product-btn');
+            addBtn.disabled = true;
+            addBtn.innerHTML = `<i class="fas fa-spinner fa-spin mr-2"></i> Añadiendo...`;
+
+            try {
+                const imagesBase64 = await Promise.all(
+                    Array.from(imageFiles).map(file => {
+                        return new Promise((resolve, reject) => {
+                            const reader = new FileReader();
+                            reader.onload = (event) => resolve(event.target.result);
+                            reader.onerror = (error) => reject(error);
+                            reader.readAsDataURL(file);
+                        });
+                    })
+                );
+    
+                const newProduct = {
+                    id: getNextId(),
+                    ...productData,
+                    images: imagesBase64.filter(img => img),
